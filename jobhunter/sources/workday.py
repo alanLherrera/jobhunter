@@ -50,15 +50,21 @@ def fetch(company):
             break                                # ran out of jobs
 
         for raw in postings:
+            # Workday occasionally returns a stub with no title or path.
+            # One malformed record must not cost us the whole employer.
+            title = (raw.get("title") or "").strip()
+            path = raw.get("externalPath") or ""
+            if not title or not path:
+                continue
+
             location = raw.get("locationsText") or "Unknown"
-            path = raw.get("externalPath", "")
             detail_url = (f"https://{tenant}.{wd}.myworkdayjobs.com"
                           f"/wday/cxs/{tenant}/{site}{path}")
             jobs.append(Job(
                 source="workday",
                 company=tenant,
                 job_id=detail_url,     # the detail URL doubles as the id
-                title=raw["title"].strip(),
+                title=title,
                 location=location.strip(),
                 url=f"https://{tenant}.{wd}.myworkdayjobs.com/{site}{path}",
                 # stash what fetch_description() will need later

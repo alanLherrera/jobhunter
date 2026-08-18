@@ -22,6 +22,32 @@ Useful flags:
 | `hunt.py --no-search` | skip the search, work the existing queue |
 | `hunt.py --draft-only` | write letters, never open a browser |
 
+## It also runs itself
+
+Every morning at 6:00 a launchd agent runs `digest.py`: it searches, drafts
+cover letters for strong new matches, and writes `data/digest.md`. A macOS
+notification says how many turned up.
+
+```bash
+open data/digest.md                            # this morning's digest
+cat data/hunt.log                              # did it run? did it break?
+./.venv/bin/python hunt.py --no-search         # work through what it found
+```
+
+Managing the schedule:
+
+| Command | What it does |
+|---|---|
+| `launchctl list \| grep jobhunter` | is it registered? |
+| `launchctl kickstart -k gui/$(id -u)/com.alanherrera.jobhunter` | run it right now |
+| `launchctl bootout gui/$(id -u)/com.alanherrera.jobhunter` | turn it off |
+| `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.alanherrera.jobhunter.plist` | turn it back on |
+
+To change the time or the score threshold, edit
+`~/Library/LaunchAgents/com.alanherrera.jobhunter.plist`, then bootout and
+bootstrap it again. If the Mac is asleep at 6:00, launchd runs it on wake
+rather than skipping the day.
+
 ## The individual pieces
 
 | Command | What it does |
@@ -32,6 +58,7 @@ Useful flags:
 | `draft.py --top 3` | write cover letters for the top 3 |
 | `draft.py --show` | re-read letters already written |
 | `apply.py --rank 2` | fill in the form for the 2nd-best job |
+| `digest.py --min 85` | the unattended run: search, draft, write the digest |
 
 ## Files I edit
 
