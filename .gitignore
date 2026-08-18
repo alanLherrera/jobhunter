@@ -1,0 +1,9 @@
+.venv/
+data/
+__pycache__/
+*.pyc
+.env
+
+# personal — real values live here, never committed
+profile.toml
+documents/

@@ -1,0 +1,118 @@
+# ============================================================
+#  Alan's profile. Everything the app knows about you.
+#  Edit this file to change how jobs get scored.
+# ============================================================
+
+[me]
+name     = "Your Name"
+email    = "you@example.com"
+phone    = "(555) 555-5555"
+city     = "San Diego, CA"
+linkedin = "linkedin.com/in/alan-lewis-herrera"
+github   = "github.com/alanLherrera"
+
+# ---------- what you're going after -------------------------
+# Roles are tiered. Bullseye = exactly what you want.
+# Stretch = a reach, worth seeing, but ranked below the rest.
+
+[roles]
+bullseye = [
+    "sales development", "business development representative",
+    "account development", "sdr", "bdr",
+    "technical support", "customer support", "support specialist",
+    "help desk", "helpdesk", "it support", "service desk", "it specialist",
+]
+good = [
+    "support engineer", "technical account", "customer success",
+    "product support", "technical support engineer",
+]
+stretch = [
+    "solutions engineer", "software engineer i", "software engineer 1",
+    "junior software", "associate software", "new grad", "early career",
+    "graduate engineer", "apprentice",
+]
+
+# ---------- where -------------------------------------------
+
+[location]
+home        = "san diego"
+nearby      = ["chula vista", "la jolla", "carlsbad", "poway", "escondido",
+               "san marcos", "oceanside", "el cajon", "la mesa", "coronado"]
+remote_ok   = true
+
+# ---------- your unfair advantages --------------------------
+# Phrases in a job posting that mean YOU specifically are a strong fit.
+
+[edges]
+bilingual = ["bilingual", "spanish", "español", "spanish-speaking",
+             "spanish speaking"]
+entry     = ["entry level", "entry-level", "new grad", "no experience",
+             "will train", "associate", "apprentice", "university graduate",
+             "early career"]
+
+# ---------- how much each thing is worth --------------------
+# Tune these numbers. They're the whole scoring model.
+
+[weights]
+bullseye_role   = 40
+good_role       = 28
+stretch_role    = 15
+
+home_city       = 30
+nearby_city     = 22
+remote          = 20
+
+entry_signal    = 18
+level_two       = -10     # "Representative 2" - reachable but not entry
+big_company_bonus = 0
+
+bilingual_bonus = 25
+
+# ---------- what you can actually do ------------------------
+# Scored against the job DESCRIPTION, not just the title.
+
+[skills]
+technical = ["javascript", "typescript", "python", "java", "sql", "html",
+             "css", "react", "next.js", "node.js", "git", "github", "api",
+             "rest", "json", "prisma", "tailwind"]
+tools     = ["salesforce", "zendesk", "hubspot", "jira", "confluence",
+             "slack", "crm", "outreach", "salesloft", "zoom", "intercom",
+             "freshdesk", "servicenow"]
+sales     = ["consultative", "upsell", "objection", "cold call", "prospect",
+             "pipeline", "quota", "outbound", "inbound", "cold outreach",
+             "de-escalat", "escalation", "onboarding", "troubleshoot"]
+
+[description_weights]
+skill_hit       = 4      # per distinct skill named in the posting...
+skill_cap       = 24     # ...but never more than this in total
+years_0_2       = 15     # "0-2 years" -> great
+years_3_4       = -8     # a stretch
+years_5_plus    = -30    # not happening yet
+spanish_in_text = 20     # Spanish named in the body
+degree_required = -6
+
+# ---------- your actual history ----------------------------
+# Removed from the public example. In your own profile.toml this holds your
+# real work history, and it's the ONLY source of facts the cover letter
+# writer may use.
+
+[resume]
+summary = "One paragraph about you."
+
+[[resume.jobs]]
+company = "Company"
+title   = "Your Title"
+dates   = "Jan 2020 - Present"
+place   = "City, ST"
+bullets = ["What you accomplished, with numbers where you have them."]
+
+[[resume.projects]]
+name  = "Project Name"
+stack = "The tech you used"
+year  = "2025"
+bullets = ["What you built and what it does."]
+
+[[resume.education]]
+school = "School"
+detail = "Degree or certificate"
+dates  = "Expected 2027"
