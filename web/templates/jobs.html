@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form class="filters" method="get" action="/jobs">
+  <select name="status">
+    <option value="all" {{ 'selected' if status == 'all' }}>All statuses</option>
+    {% for s in PIPELINE %}
+    <option value="{{ s }}" {{ 'selected' if status == s }}>
+      {{ s }} ({{ counts[s] }})</option>
+    {% endfor %}
+  </select>
+
+  <select name="min_score">
+    {% for v in [0, 60, 75, 85, 95, 110] %}
+    <option value="{{ v }}" {{ 'selected' if min_score == v }}>
+      {{ 'any score' if v == 0 else v ~ '+' }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="check">
+    <input type="checkbox" name="remote" value="1" {{ 'checked' if remote }}>
+    remote only</label>
+
+  <input type="search" name="q" value="{{ q }}" placeholder="title or company">
+
+  <select name="order">
+    <option value="score"   {{ 'selected' if order == 'score' }}>best fit</option>
+    <option value="newest"  {{ 'selected' if order == 'newest' }}>newest</option>
+    <option value="updated" {{ 'selected' if order == 'updated' }}>recently touched</option>
+    <option value="company" {{ 'selected' if order == 'company' }}>company</option>
+  </select>
+
+  <button class="btn">Filter</button>
+</form>
+
+<p class="count">{{ rows | length }} job{{ '' if rows | length == 1 else 's' }}</p>
+
+<table class="list">
+  <tbody>
+  {% for job in rows %}
+    <tr>
+      <td class="w-score"><span class="score s{{ (job.score // 25) | int }}">{{ job.score }}</span></td>
+      <td>
+        <a href="/job/{{ job.rowid }}">{{ job.title }}</a>
+        <div class="meta">{{ job.company }} &middot;
+          {{ 'Remote' if job.remote else job.location }}
+          {% if job.letter %} &middot; <span class="ok-text">letter ready</span>{% endif %}
+        </div>
+      </td>
+      <td><span class="badge {{ job.status }}">{{ job.status }}</span></td>
+      <td class="meta w-when">{{ (job.updated_at or job.first_seen) | ago }}</td>
+      <td class="w-act">
+        {% if job.status in ['new', 'skipped'] %}
+        <form method="post" action="/job/{{ job.rowid }}/status">
+          <input type="hidden" name="status" value="saved">
+          <input type="hidden" name="back" value="{{ request.url.path }}?{{ request.url.query }}">
+          <button class="btn small">Save</button>
+        </form>
+        {% elif job.status == 'saved' %}
+        <form method="post" action="/job/{{ job.rowid }}/status">
+          <input type="hidden" name="status" value="applied">
+          <input type="hidden" name="back" value="{{ request.url.path }}?{{ request.url.query }}">
+          <button class="btn small">Applied</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td class="empty">Nothing matches those filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

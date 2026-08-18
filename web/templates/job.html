@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — jobhunter{% endblock %}
+{% block content %}
+
+<a class="back" href="/jobs">&larr; all jobs</a>
+
+<div class="detail-head">
+  <span class="score big s{{ (job.score // 25) | int }}">{{ job.score }}</span>
+  <div>
+    <h1>{{ job.title }}</h1>
+    <p class="meta">{{ job.company }} &middot;
+       {{ 'Remote' if job.remote else job.location }} &middot;
+       found {{ job.first_seen | ago }}
+       {% if job.applied_at %} &middot; applied {{ job.applied_at | ago }}{% endif %}
+    </p>
+    <p class="reasons">{{ job.reasons }}</p>
+  </div>
+</div>
+
+<div class="statusbar">
+  {% for s in PIPELINE %}
+    {% if s != 'closed' %}
+    <form method="post" action="/job/{{ job.rowid }}/status">
+      <input type="hidden" name="status" value="{{ s }}">
+      <input type="hidden" name="back" value="/job/{{ job.rowid }}">
+      <button class="chip {{ s }} {{ 'on' if job.status == s }}">{{ s }}</button>
+    </form>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<div class="actions">
+  <a class="btn" href="{{ job.url }}" target="_blank" rel="noopener">
+     Open posting &nearr;</a>
+  <form method="post" action="/job/{{ job.rowid }}/letter">
+    <button class="btn primary" {{ 'disabled' if letter_task and letter_task.running }}>
+      {{ 'Rewrite cover letter' if job.letter else 'Write cover letter' }}</button>
+  </form>
+  {% if 'greenhouse.io' in job.url %}
+  <form method="post" action="/job/{{ job.rowid }}/fill">
+    <button class="btn" {{ 'disabled' if fill_task and fill_task.running }}>
+      Fill the application</button>
+  </form>
+  {% endif %}
+</div>
+{% if fill_task and not fill_task.running %}
+  <p class="note-line">{{ fill_task.message }}</p>
+{% endif %}
+
+<section>
+  <h2>Notes</h2>
+  <form method="post" action="/job/{{ job.rowid }}/note">
+    <textarea name="note" rows="3"
+      placeholder="Recruiter name, referral, interview date, what you said...">{{ job.note }}</textarea>
+    <button class="btn small">Save note</button>
+  </form>
+</section>
+
+<section>
+  <h2>Cover letter</h2>
+  {% if letter_task and letter_task.running %}
+    <p class="empty">Writing... this takes about 20 seconds.</p>
+  {% elif job.letter %}
+    <pre class="letter">{{ job.letter }}</pre>
+  {% else %}
+    <p class="empty">No letter yet.
+       {% if not job.description %}No job description was saved, so there's
+       nothing to write from.{% else %}Hit <b>Write cover letter</b>.{% endif %}</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>The posting</h2>
+  {% if job.description %}
+    <details><summary>Read the full description</summary>
+      <pre class="description">{{ job.description }}</pre>
+    </details>
+  {% else %}
+    <p class="empty">No description saved for this one.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

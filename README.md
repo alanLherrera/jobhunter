@@ -3,10 +3,30 @@
 Finds jobs I'd actually want, scores them against my resume, writes a tailored
 cover letter, and pre-fills the application. I read it and hit submit myself.
 
-## Daily use
+## Daily use — the web app
 
 ```bash
 cd "/Users/alanherrera/VscCode folder/jobhunter"
+./.venv/bin/python serve.py
+```
+
+Then open **http://127.0.0.1:8000**. It runs on this machine only — nothing on
+the network or the internet can reach it.
+
+| Page | What it's for |
+|---|---|
+| **Dashboard** | counts by stage, best new matches, what's in progress |
+| **Jobs** | every posting, filterable by status / score / remote / text |
+| **Job detail** | full posting, why it scored, notes, cover letter, fill the form |
+| **Pipeline** | board view of saved → applied → interviewing → offer |
+
+Buttons on the job page: move it through the pipeline, **Write cover letter**
+(about 20 seconds, runs in the background), and **Fill the application**, which
+opens a real Chrome window with the form filled in. It never submits.
+
+## Or from the terminal
+
+```bash
 ./.venv/bin/python hunt.py
 ```
 

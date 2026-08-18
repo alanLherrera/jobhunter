@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="tiles">
+  <a class="tile new"          href="/jobs?status=new">
+    <b>{{ counts.new }}</b><span>new to review</span></a>
+  <a class="tile saved"        href="/jobs?status=saved">
+    <b>{{ counts.saved }}</b><span>saved</span></a>
+  <a class="tile applied"      href="/jobs?status=applied">
+    <b>{{ counts.applied }}</b><span>applied</span></a>
+  <a class="tile interviewing" href="/jobs?status=interviewing">
+    <b>{{ counts.interviewing }}</b><span>interviewing</span></a>
+  <a class="tile offer"        href="/jobs?status=offer">
+    <b>{{ counts.offer }}</b><span>offers</span></a>
+</div>
+
+<section>
+  <h2>Best new matches <small>{{ total }} postings tracked</small></h2>
+  {% if top %}
+  <div class="cards">
+    {% for job in top %}
+    <article class="card">
+      <div class="card-head">
+        <span class="score s{{ (job.score // 25) | int }}">{{ job.score }}</span>
+        <div>
+          <a class="title" href="/job/{{ job.rowid }}">{{ job.title }}</a>
+          <div class="meta">{{ job.company }} &middot;
+            {{ 'Remote' if job.remote else job.location }}</div>
+        </div>
+      </div>
+      <p class="reasons">{{ job.reasons }}</p>
+      <div class="row">
+        {% if job.letter %}<span class="pill ok">letter ready</span>{% endif %}
+        <form method="post" action="/job/{{ job.rowid }}/status">
+          <input type="hidden" name="status" value="saved">
+          <input type="hidden" name="back" value="/">
+          <button class="btn small">Save</button>
+        </form>
+        <form method="post" action="/job/{{ job.rowid }}/status">
+          <input type="hidden" name="status" value="skipped">
+          <input type="hidden" name="back" value="/">
+          <button class="btn small ghost">Skip</button>
+        </form>
+        <a class="btn small ghost" href="/job/{{ job.rowid }}">Open</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Nothing new above 85. Hit <b>Run search</b>, or
+     <a href="/jobs?status=new&min_score=0">look at everything</a>.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>In progress</h2>
+  {% if recent %}
+  <table class="list">
+    <tbody>
+    {% for job in recent %}
+      <tr>
+        <td class="w-score"><span class="score s{{ (job.score // 25) | int }}">{{ job.score }}</span></td>
+        <td><a href="/job/{{ job.rowid }}">{{ job.title }}</a>
+            <div class="meta">{{ job.company }}</div></td>
+        <td><span class="badge {{ job.status }}">{{ job.status }}</span></td>
+        <td class="meta">{{ job.updated_at | ago }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Nothing saved or applied to yet. Save a job above to start
+     tracking it here.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

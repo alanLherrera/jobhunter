@@ -13,10 +13,20 @@ from jobhunter.job import Job
 DB_PATH = Path("data/jobs.db")
 
 # A job moves through these states as you work it.
-NEW = "new"
-CLOSED = "closed"
-APPLIED = "applied"
-SKIPPED = "skipped"
+NEW = "new"                # found, not looked at yet
+SAVED = "saved"            # interested, intend to apply
+APPLIED = "applied"        # submitted
+INTERVIEWING = "interviewing"
+OFFER = "offer"
+REJECTED = "rejected"
+SKIPPED = "skipped"        # not interested
+CLOSED = "closed"          # posting disappeared from the board
+
+# The order they appear in the pipeline view.
+PIPELINE = [NEW, SAVED, APPLIED, INTERVIEWING, OFFER, REJECTED, SKIPPED, CLOSED]
+
+# Statuses that mean "this is live work", for the dashboard counts.
+ACTIVE = [SAVED, APPLIED, INTERVIEWING, OFFER]
 
 
 def now():
@@ -57,6 +67,8 @@ def connect():
     add_column_if_missing(connection, "reasons", "TEXT    NOT NULL DEFAULT ''")
     add_column_if_missing(connection, "description", "TEXT NOT NULL DEFAULT ''")
     add_column_if_missing(connection, "letter", "TEXT NOT NULL DEFAULT ''")
+    add_column_if_missing(connection, "applied_at", "TEXT NOT NULL DEFAULT ''")
+    add_column_if_missing(connection, "updated_at", "TEXT NOT NULL DEFAULT ''")
 
     connection.commit()
     return connection
@@ -138,13 +150,101 @@ def load(connection, status=None, remote_only=False, since=None,
     return connection.execute(sql, values).fetchall()
 
 
-def set_status(connection, source, company, job_id, status, note=""):
-    """Mark a job as applied / skipped."""
-    connection.execute("""
-        UPDATE jobs SET status = ?, note = ?
-        WHERE source = ? AND company = ? AND job_id = ?
-    """, (status, note, source, company, job_id))
+def set_status(connection, source, company, job_id, status, note=None):
+    """Move a job to a new status, recording when it happened."""
+    timestamp = now()
+    fields = ["status = ?", "updated_at = ?"]
+    values = [status, timestamp]
+
+    if note is not None:
+        fields.append("note = ?")
+        values.append(note)
+
+    # Stamp the application date the first time it's marked applied, and
+    # never overwrite it afterwards -- that date is a fact about your search.
+    if status == APPLIED:
+        fields.append("applied_at = CASE WHEN applied_at = '' THEN ? "
+                      "ELSE applied_at END")
+        values.append(timestamp)
+
+    values += [source, company, job_id]
+    connection.execute(
+        f"UPDATE jobs SET {', '.join(fields)} "
+        "WHERE source = ? AND company = ? AND job_id = ?", values)
     connection.commit()
+
+
+def set_status_by_id(connection, rowid, status, note=None):
+    """Same, but addressed by the row number the web app uses in URLs."""
+    row = get(connection, rowid)
+    if row:
+        set_status(connection, row["source"], row["company"], row["job_id"],
+                   status, note)
+    return row
+
+
+def get(connection, rowid):
+    """One job, by its row number."""
+    return connection.execute(
+        "SELECT rowid, * FROM jobs WHERE rowid = ?", (rowid,)).fetchone()
+
+
+def set_note(connection, rowid, note):
+    connection.execute(
+        "UPDATE jobs SET note = ?, updated_at = ? WHERE rowid = ?",
+        (note, now(), rowid))
+    connection.commit()
+
+
+def save_letter_by_id(connection, rowid, letter):
+    connection.execute(
+        "UPDATE jobs SET letter = ?, updated_at = ? WHERE rowid = ?",
+        (letter, now(), rowid))
+    connection.commit()
+
+
+def search(connection, statuses=None, min_score=None, remote_only=False,
+           text="", order="score", limit=500):
+    """
+    The flexible query the web app's job list runs.
+
+    Built by appending conditions and collecting values in step, so the
+    values still go through ? placeholders and never into the SQL text.
+    """
+    sql = "SELECT rowid, * FROM jobs WHERE 1 = 1"
+    values = []
+
+    if statuses:
+        sql += f" AND status IN ({','.join('?' * len(statuses))})"
+        values += list(statuses)
+    if min_score is not None:
+        sql += " AND score >= ?"
+        values.append(min_score)
+    if remote_only:
+        sql += " AND remote = 1"
+    if text:
+        sql += " AND (LOWER(title) LIKE ? OR LOWER(company) LIKE ?)"
+        needle = f"%{text.lower()}%"
+        values += [needle, needle]
+
+    orders = {
+        "score": "score DESC, first_seen DESC",
+        "newest": "first_seen DESC, score DESC",
+        "company": "company ASC, score DESC",
+        "updated": "updated_at DESC, score DESC",
+    }
+    sql += f" ORDER BY {orders.get(order, orders['score'])} LIMIT ?"
+    values.append(limit)
+
+    return connection.execute(sql, values).fetchall()
+
+
+def pipeline_counts(connection):
+    """How many jobs sit in each status, in pipeline order."""
+    rows = connection.execute(
+        "SELECT status, COUNT(*) AS n FROM jobs GROUP BY status")
+    found = {r["status"]: r["n"] for r in rows}
+    return {status: found.get(status, 0) for status in PIPELINE}
 
 
 def counts(connection):

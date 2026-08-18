@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Your pipeline</h2>
+
+<div class="board">
+  {% for status, jobs in columns.items() %}
+  <div class="column">
+    <h3><span class="badge {{ status }}">{{ status }}</span>
+        <span class="meta">{{ jobs | length }}</span></h3>
+    {% for job in jobs %}
+      <a class="mini" href="/job/{{ job.rowid }}">
+        <b>{{ job.title }}</b>
+        <span class="meta">{{ job.company }}</span>
+        <span class="meta">{{ (job.updated_at or job.first_seen) | ago }}</span>
+      </a>
+    {% else %}
+      <p class="empty small">empty</p>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}jobhunter{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🎯</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="/">job<span>hunter</span></a>
+  <nav>
+    <a href="/"          class="{{ 'on' if page == 'dashboard' }}">Dashboard</a>
+    <a href="/jobs"      class="{{ 'on' if page == 'jobs' }}">Jobs</a>
+    <a href="/pipeline"  class="{{ 'on' if page == 'pipeline' }}">Pipeline</a>
+  </nav>
+  <form method="post" action="/search" class="search-form">
+    <input type="hidden" name="back" value="{{ request.url.path }}">
+    <button class="btn primary" id="searchBtn">Run search</button>
+  </form>
+</header>
+
+<div id="taskBanner" class="banner" hidden></div>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+// Poll the server for background work (search, letters, form filling) and
+// show a banner. When everything finishes, reload so the page shows results.
+let wasBusy = false;
+async function pollTasks() {
+  try {
+    const tasks = await (await fetch('/api/tasks')).json();
+    const entries = Object.entries(tasks);
+    const busy = entries.filter(([, t]) => t.running);
+    const banner = document.getElementById('taskBanner');
+
+    if (busy.length) {
+      wasBusy = true;
+      banner.hidden = false;
+      banner.className = 'banner working';
+      banner.textContent = busy.map(([n, t]) => `${n}: ${t.message}`).join('  •  ');
+    } else if (wasBusy) {
+      wasBusy = false;
+      location.reload();
+    } else if (entries.length) {
+      const last = entries[entries.length - 1];
+      banner.hidden = false;
+      banner.className = 'banner done';
+      banner.textContent = `${last[0]}: ${last[1].message}`;
+    }
+  } catch (e) { /* server restarting; ignore */ }
+}
+setInterval(pollTasks, 2000);
+pollTasks();
+</script>
+</body>
+</html>
