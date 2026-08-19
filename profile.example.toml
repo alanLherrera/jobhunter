@@ -67,6 +67,10 @@ level_two       = -10     # "Representative 2" - reachable but not entry
 big_company_bonus = 0
 
 bilingual_bonus = 25
+internship_role = 30     # base points for a relevant internship
+
+[goals]
+daily_applications = 30
 
 # ---------- what you can actually do ------------------------
 # Scored against the job DESCRIPTION, not just the title.

@@ -37,8 +37,12 @@ def score(job, profile):
 
     awarded = []          # list of (points, why)
 
+    # --- internships are their own category, not a seniority tier ---
+    from jobhunter.filters import is_internship
+    if is_internship(job.title):
+        awarded.append((weights.get("internship_role", 30), "internship"))
     # --- what kind of role is it? best tier wins, they don't stack ---
-    if matches_any(roles["bullseye"], padded):
+    elif matches_any(roles["bullseye"], padded):
         awarded.append((weights["bullseye_role"], "bullseye role"))
     elif matches_any(roles["good"], padded):
         awarded.append((weights["good_role"], "good-fit role"))

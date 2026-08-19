@@ -2,6 +2,8 @@
 {% block content %}
 
 <div class="tiles">
+  <a class="tile goal {{ 'hit' if done_today >= goal }}" href="/jobs?status=applied">
+    <b>{{ done_today }}<em>/{{ goal }}</em></b><span>applied today</span></a>
   <a class="tile new"          href="/jobs?status=new">
     <b>{{ counts.new }}</b><span>new to review</span></a>
   <a class="tile saved"        href="/jobs?status=saved">

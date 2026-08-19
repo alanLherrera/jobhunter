@@ -10,13 +10,14 @@ Threads let us wait on all of them at the same time.
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from jobhunter.sources import greenhouse, lever, ashby, workday
+from jobhunter.sources import greenhouse, lever, ashby, workday, simplify
 
 SOURCES = {
     "greenhouse": greenhouse.fetch,
     "lever": lever.fetch,
     "ashby": ashby.fetch,
     "workday": workday.fetch,
+    "simplify": simplify.fetch,
 }
 
 # Only these two need an extra request per job. Lever and Ashby give us

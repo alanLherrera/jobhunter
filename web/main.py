@@ -88,6 +88,24 @@ templates.env.globals["ACTIVE"] = storage.ACTIVE
 # Pages
 # ---------------------------------------------------------------------------
 
+def applied_today(connection):
+    """How many jobs got their applied_at stamp today, in LOCAL time.
+    Timestamps are stored UTC; 'today' to Alan means the San Diego day."""
+    today = datetime.now().astimezone().date()
+    n = 0
+    for row in connection.execute(
+            "SELECT applied_at FROM jobs WHERE applied_at != ''"):
+        try:
+            when = datetime.fromisoformat(row["applied_at"])
+        except ValueError:
+            continue
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        if when.astimezone().date() == today:
+            n += 1
+    return n
+
+
 @app.get("/")
 def dashboard(request: Request):
     connection = db()
@@ -97,11 +115,14 @@ def dashboard(request: Request):
     recent = storage.search(connection, statuses=storage.ACTIVE,
                             order="updated", limit=8)
     total = connection.execute("SELECT COUNT(*) AS n FROM jobs").fetchone()["n"]
+    done_today = applied_today(connection)
     connection.close()
 
+    goal = load_profile().get("goals", {}).get("daily_applications", 30)
     return templates.TemplateResponse(request, "dashboard.html", {
         "counts": counts, "top": top,
         "recent": recent, "total": total, "page": "dashboard",
+        "done_today": done_today, "goal": goal,
     })
 
 

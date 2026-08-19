@@ -40,6 +40,23 @@ def location_is_good(job):
     return any(keyword in job.location.lower() for keyword in LOCATION_KEYWORDS)
 
 
+def is_internship(title):
+    padded = as_padded_words(title)
+    return any(f" {word} " in padded for word in ("intern", "internship", "co-op"))
+
+
+def internship_is_good(job):
+    """
+    Internships play by different rules: seniority doesn't apply, and any
+    US city is fine -- students relocate for a summer. The source already
+    filtered category and season, so here we only reject foreign postings.
+    """
+    haystack = (job.location + " " + job.title).lower()
+    return not any(country in haystack for country in NOT_MY_COUNTRY)
+
+
 def keep(job):
     """The single question: is this job worth showing Alan?"""
+    if is_internship(job.title):
+        return internship_is_good(job)
     return title_is_interesting(job.title) and location_is_good(job)

@@ -28,6 +28,9 @@ COMPANIES = {
         "anyscale", "chilipiper", "hightouch",
         "clickup",       # San Diego
     ],
+    # One entry, one feed: the SimplifyJobs internship index covers
+    # every company at once.
+    "simplify": ["internships"],
     "workday": [
         # "tenant/wd-number/site"
         "sharp/wd1/External",              # Sharp HealthCare, San Diego
@@ -69,4 +72,19 @@ NOT_MY_COUNTRY = [
     "tel aviv", "korea", "china", "hong kong", "philippines", "dutch",
     "german speaking", "french speaking", "nordic", "belgium",
     "switzerland", "austria", "norway", "finland", "czech", "romania",
+]
+
+
+# ---------------------------------------------------------------------------
+# Internships (the SimplifyJobs feed)
+# ---------------------------------------------------------------------------
+
+# Which seasons make sense for Alan (graduates Jun 2027). Edit as terms pass.
+INTERNSHIP_TERMS = ["Summer 2027", "Spring 2027", "Fall 2026"]
+
+# Which of the feed's categories to keep.
+INTERNSHIP_CATEGORIES = [
+    "Software", "Software Engineering",
+    "AI/ML/Data", "Data Science, AI & Machine Learning",
+    "Product", "Product Management",
 ]

@@ -5,17 +5,19 @@ cover letter, and pre-fills the application. I read it and hit submit myself.
 
 ## Daily use — the web app
 
-```bash
-cd "/Users/alanherrera/VscCode folder/jobhunter"
-./.venv/bin/python serve.py
-```
+**http://127.0.0.1:8000** — always running. A launchd agent starts the server
+at login and restarts it if it dies; a second agent runs the 6am search +
+digest. Nothing to launch by hand. (Local-only: nothing on the network or the
+internet can reach it.)
 
-Then open **http://127.0.0.1:8000**. It runs on this machine only — nothing on
-the network or the internet can reach it.
+The routine: open the dashboard, work the *applied today* counter toward the
+daily goal (set in `profile.toml → [goals]`), using the Jobs and Internships
+tabs as the queue.
 
 | Page | What it's for |
 |---|---|
-| **Dashboard** | counts by stage, best new matches, what's in progress |
+| **Dashboard** | applied-today vs goal, counts by stage, best new matches |
+| **Internships** | the SimplifyJobs feed filtered to my seasons, ranked |
 | **Jobs** | every posting, filterable by status / score / remote / text |
 | **Job detail** | full posting, why it scored, notes, cover letter, fill the form |
 | **Pipeline** | board view of saved → applied → interviewing → offer |
@@ -105,6 +107,7 @@ jobhunter/
     lever.py        GET, descriptions included free
     ashby.py        GET, descriptions included free
     workday.py      POST, paginated, lies about totals
+    simplify.py     the SimplifyJobs internship index (one feed, all companies)
   filters.py      is this job worth showing me?
   scoring.py      how well does it fit? (returns reasons, not just a number)
   letters.py      ask Claude for a cover letter

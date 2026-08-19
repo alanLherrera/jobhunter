@@ -14,6 +14,7 @@
   <nav>
     <a href="/"          class="{{ 'on' if page == 'dashboard' }}">Dashboard</a>
     <a href="/jobs"      class="{{ 'on' if page == 'jobs' }}">Jobs</a>
+    <a href="/jobs?status=new&q=intern&order=score">Internships</a>
     <a href="/pipeline"  class="{{ 'on' if page == 'pipeline' }}">Pipeline</a>
   </nav>
   <form method="post" action="/search" class="search-form">
